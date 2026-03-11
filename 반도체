@@ -1,0 +1,32 @@
+import streamlit as st
+import numpy as np
+import matplotlib.pyplot as plt
+
+st.title("AI 반도체 열 관리 시뮬레이터")
+st.write("온도 변화가 반응 속도 및 반도체 성능에 미치는 영향 분석")
+
+# 1. 사이드바 설정
+temp = st.sidebar.slider("시스템 온도 (℃)", 30, 120, 40)
+load = st.sidebar.slider("연산 부하 (%)", 0, 100, 50)
+
+# 2. 화학 반응 속도 시뮬레이션 
+def reaction_rate(t):
+    return np.exp(-1000 / (t + 273)) 
+
+st.subheader("화학적 원리: 온도와 반응 가능 분자")
+fig, ax = plt.subplots()
+x = np.linspace(300, 500, 100)
+ax.plot(x, np.exp(-5000/(8.314*x)))
+ax.axvline(x=temp+273, color='r', linestyle='--')
+st.pyplot(fig)
+
+# 3. 반도체 쓰로틀링 로직 [cite: 49]
+st.subheader("AI 반도체 쓰로틀링 상태")
+clock = 100 if temp < 90 else 50
+status = "정상" if temp < 90 else "쓰로틀링(성능저하)"
+
+col1, col2 = st.columns(2)
+col1.metric("현재 온도", f"{temp}℃")
+col2.metric("성능 상태", status)
+st.progress(clock / 100)
+st.write(f"현재 클럭 속도: {clock}%")
